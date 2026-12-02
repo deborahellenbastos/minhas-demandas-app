@@ -2944,7 +2944,27 @@ function postLoad() {
   if (changed) { save(); render(); }
   if (moved) toast(`${moved} bloqueada(s) seguiram para esta semana`);
 }
-initStore().then(() => { postLoad(); }).catch(() => {});
+/* Documentação inicial: na versão publicada no Claude, um arquivo seed-docs.json ao lado da página preenche os produtos uma única vez. */
+async function seedDocs() {
+  if (!IN_CLAUDE || S.settings.docsSeeded) return;
+  let data = null;
+  try { const r = await fetch('seed-docs.json', { cache: 'no-store' }); if (r.ok) data = await r.json(); } catch (e) {}
+  if (!data || !Array.isArray(data.items)) return;
+  let n = 0;
+  for (const x of data.items) {
+    const p = prod(x.productId); if (!p || !x.doc) continue;
+    const cur = pdoc(p.id); if (cur.summary || Object.keys(DCOL).some(k => cur[k].length)) continue;
+    const doc = JSON.parse(JSON.stringify(x.doc));
+    for (const k of Object.keys(DCOL)) { doc[k] = Array.isArray(doc[k]) ? doc[k] : []; doc[k].forEach(i => { i.id ||= uid(); }); }
+    S.docs[p.id] = doc; pdoc(p.id);
+    if (x.name && /^produto [a-z]$/.test(norm(p.name))) p.name = x.name;
+    if (x.keywords && /^produto [a-z]$/.test(norm(p.keywords || ''))) p.keywords = x.keywords;
+    n++;
+  }
+  S.settings.docsSeeded = true; save(); render();
+  if (n) toast('Documentação carregada');
+}
+initStore().then(() => { postLoad(); return seedDocs(); }).catch(() => {});
 </script>
 </body>
 </html>
