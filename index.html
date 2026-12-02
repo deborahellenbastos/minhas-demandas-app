@@ -516,7 +516,7 @@ select.inline{height:30px;border:1px solid var(--border2);background:var(--surfa
 .report a{color:var(--accent);font-weight:600}
 .focus-row{display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:center;padding:8px 18px}
 .focus-row+.focus-row{border-top:1px solid var(--border)}
-.prod-row{display:grid;grid-template-columns:34px 1.2fr 130px 1.6fr 36px;gap:10px;align-items:center;padding:10px 18px}
+.prod-row{display:grid;grid-template-columns:34px 1.1fr 1fr 130px 1.6fr 36px;gap:10px;align-items:center;padding:10px 18px}
 .prod-row+.prod-row{border-top:1px solid var(--border)}
 .prod-row input[type=color]{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer}
 details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13px}
@@ -593,6 +593,10 @@ textarea.mdedit{min-height:55vh;font:12.5px/1.55 ui-monospace,SFMono-Regular,Men
 .md tr:last-child td{border-bottom:0}
 .md mark{background:var(--orange-soft);color:inherit;padding:0 2px;border-radius:3px}
 @media (max-width:820px){.pages{grid-template-columns:1fr}}
+.side>*{flex-shrink:0}
+.nav-team{font-size:11.5px;font-weight:600;color:var(--text3);padding:10px 10px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-team:first-child{padding-top:2px}
+.app.collapsed .nav-team{display:none}
 </style>
 </head>
 <body>
@@ -1628,6 +1632,7 @@ function vAjustes() {
   const rows = prodSorted().map(p => `<div class="prod-row">
     <input type="color" value="${p.color}" data-pchg="color" data-pid="${p.id}" aria-label="Cor">
     <input class="field" value="${esc(p.name)}" data-pchg="name" data-pid="${p.id}">
+    <input class="field" list="teams-dl" value="${esc(p.team || '')}" data-pchg="team" data-pid="${p.id}" placeholder="Ex.: Digilab" aria-label="Time do produto ${esc(p.name)}">
     <select class="field" data-pchg="priority" data-pid="${p.id}">${[1, 2, 3].map(n => `<option value="${n}" ${p.priority == n ? 'selected' : ''}>${PRI[n]}</option>`).join('')}</select>
     <input class="field" value="${esc(p.keywords || '')}" data-pchg="keywords" data-pid="${p.id}" placeholder="palavras nas reuniões, separadas por vírgula">
     <button class="btn icon ghost danger" data-act="pdel" data-pid="${p.id}" title="Remover produto">${ic('trash', 16)}</button></div>`).join('');
@@ -1640,7 +1645,7 @@ function vAjustes() {
     </div>
     <div class="grid g2 eqh">${absCard()}${otCard()}</div>
     <div class="card"><div class="card-h"><h3>Produtos</h3><div class="r"><button class="btn sm soft" data-act="padd">${ic('plus', 14)} Produto</button></div></div>
-      <div class="prod-row" style="font-size:12px;color:var(--text3);font-weight:600;padding-top:0;padding-bottom:4px"><span></span><span>Nome</span><span>Prioridade</span><span>Palavras-chave das reuniões</span><span></span></div>${rows}<div style="height:8px"></div></div>
+      <div class="prod-row" style="font-size:12px;color:var(--text3);font-weight:600;padding-top:0;padding-bottom:4px"><span></span><span>Nome</span><span>Time</span><span>Prioridade</span><span>Palavras-chave das reuniões</span><span></span></div>${rows}<datalist id="teams-dl">${[...new Set(S.products.map(p => (p.team || '').trim()).filter(Boolean))].map(t => `<option value="${esc(t)}">`).join('')}</datalist><div style="height:8px"></div></div>
     ${S.ignored.length ? `<div class="card"><div class="card-h"><h3>Reuniões ignoradas</h3></div><div class="card-b">${S.ignored.map(t => `<div class="mini"><span class="t">${esc(t)}</span><button class="btn sm" data-act="unignore" data-title="${esc(t)}">Voltar a contar</button></div>`).join('')}</div></div>` : ''}
 
     </div></div>`;
@@ -2316,7 +2321,7 @@ function vDocs() {
     const d = pdoc(p.id), rm = d.roadmap, doing = rm.filter(x => x.status === 'doing').length, openQ = d.questions.filter(x => x.status !== 'resolved').length;
     const nx = rm.filter(x => x.status !== 'done').sort((a, b) => qKey(a.quarter) - qKey(b.quarter) || STORD[a.status] - STORD[b.status])[0];
     return `<div class="tcard" data-act="dgo" data-pid="${p.id}" style="--c:${p.color}">
-      <div class="tc-top"><span class="ico" style="background:color-mix(in srgb,${p.color} 15%,transparent);color:${p.color}">${ic('book', 18)}</span><div class="tc-main"><div class="tc-kind">Produto prioridade ${PRI[p.priority].toLowerCase()}</div><div class="tc-name">${esc(p.name)}</div></div></div>
+      <div class="tc-top"><span class="ico" style="background:color-mix(in srgb,${p.color} 15%,transparent);color:${p.color}">${ic('book', 18)}</span><div class="tc-main"><div class="tc-kind">${p.team ? 'Time ' + esc(p.team) + ' - ' : ''}prioridade ${PRI[p.priority].toLowerCase()}</div><div class="tc-name">${esc(p.name)}</div></div></div>
       <div class="dc-sum ${d.summary ? '' : 'hint'}">${esc(d.summary ? oneLine(d.summary) : 'Sem resumo ainda. Abra para documentar.')}</div>
       <div class="tc-meta"><span class="meta">${ic('route', 13)} ${rm.length} no roadmap</span><span class="meta">${ic('zap', 13)} ${doing} em andamento</span><span class="meta ${openQ ? 'late' : ''}">${ic('help', 13)} ${openQ} em aberto</span></div>
       ${nx ? `<div class="tc-next tc-next-hl"><span class="hint">Próximo no roadmap</span><b><span class="nx-code">${qLabel(qKey(nx.quarter))}</span>${esc(oneLine(nx.title))}</b></div>` : ''}
@@ -2570,7 +2575,7 @@ function renderSide() {
   $('#sec-prods-label').textContent = study ? 'Trilhas' : 'Produtos';
   $('#nav-prods').innerHTML = study
     ? ST().tracks.map(t => { const p = tProg(t); return `<button class="nav" data-act="topen" data-id="${t.id}"><span class="pdot" style="--c:${t.color}"></span><span class="pname">${esc(t.name)}</span><span class="cnt">${p.total ? Math.round(p.done / p.total * 100) + '%' : '—'}</span></button>`; }).join('') || '<div class="hint" style="padding:4px 10px">Nenhuma trilha ainda</div>'
-    : prodSorted().map(p => { const n = S.demands.filter(d => d.productId === p.id && d.progress !== 'done' && d.loc !== 'inbox').length; return `<button class="nav ${(UI.view === 'doc' ? UI.doc === p.id : UI.pf === p.id) ? 'active' : ''}" data-act="pf" data-pid="${p.id}"><span class="pdot" style="--c:${p.color}"></span><span class="pname">${esc(p.name)}</span>${n ? `<span class="cnt">${n}</span>` : ''}</button>`; }).join('');
+    : (() => { const btn = p => { const n = S.demands.filter(d => d.productId === p.id && d.progress !== 'done' && d.loc !== 'inbox').length; return `<button class="nav ${(UI.view === 'doc' ? UI.doc === p.id : UI.pf === p.id) ? 'active' : ''}" data-act="pf" data-pid="${p.id}"><span class="pdot" style="--c:${p.color}"></span><span class="pname">${esc(p.name)}</span>${n ? `<span class="cnt">${n}</span>` : ''}</button>`; }; const ps = prodSorted(), teams = [...new Set(ps.map(p => (p.team || '').trim()))]; return teams.length > 1 || teams[0] ? teams.sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b)).map(t => `<div class="nav-team">${esc(t || 'Sem time')}</div>` + ps.filter(p => (p.team || '').trim() === t).map(btn).join('')).join('') : ps.map(btn).join(''); })();
   const col = !!UI.sideCollapsed; document.querySelector('.app').classList.toggle('collapsed', col);
   $('#side-tg').innerHTML = ic(col ? 'sideR' : 'sideL', 18); $('#side-tg').title = col ? 'Expandir menu' : 'Recolher menu'; $('#side-tg').setAttribute('aria-label', $('#side-tg').title);
   $('#capture-label').textContent = study ? 'Nova sessão' : 'Capturar demanda';
