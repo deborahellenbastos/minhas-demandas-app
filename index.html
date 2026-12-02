@@ -1219,7 +1219,7 @@ function lrow(d, actions = '', o = {}) {
 /* START_WK: segunda-feira a partir da qual o app mostra semanas ('' = sem limite).
    SPRINT_REF: número de uma sprint conhecida e a segunda-feira em que ela começa (sprints de 2 semanas). Ajuste para o seu time. */
 const START_WK = '';
-const SPRINT_REF = { n: 1, start: '2026-01-05' };
+const SPRINT_REF = { n: 10, start: '2026-11-30' };
 const sprintPill = () => { const sp = sprintOf(UI.wk); return `<div class="wpill"><button data-act="wk" data-d="-2" aria-label="Sprint anterior" ${sp.k1 <= START_WK ? 'disabled' : ''}>${ic('chevL', 16)}</button><button class="mid" data-act="wk" data-d="0" title="Voltar para a sprint atual">${ic('calendar', 16)} Sprint ${sp.n} · ${sprintLabel(sp)}</button><button data-act="wk" data-d="2" aria-label="Próxima sprint">${ic('chevR', 16)}</button></div>`; };
 const spanSeg = () => `<div class="seg sm"><button data-act="span" data-v="week" class="${UI.span !== 'sprint' ? 'on' : ''}">Semana</button><button data-act="span" data-v="sprint" class="${UI.span === 'sprint' ? 'on' : ''}">Sprint</button></div>`;
 function sumStats(arr) { const o = { cap: 0, meet: 0, avail: 0, planned: 0, doneH: 0, execH: 0, free: 0, list: [] }; for (const x of arr) { for (const key of ['cap', 'meet', 'avail', 'planned', 'doneH', 'execH', 'free']) o[key] += x[key]; o.list = o.list.concat(x.list); } return o; }
